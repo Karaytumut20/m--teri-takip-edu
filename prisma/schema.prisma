@@ -1,0 +1,46 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Customer {
+  id              String        @id @default(cuid())
+  firstName       String
+  lastName        String
+  phone           String?
+  email           String?
+  passportStatus  String?
+  gpa             Float?
+  languageScores  String?
+  targetCountry   String?
+  targetMajor     String?
+  budget          String?
+  status          String        @default("YENI_KAYIT")
+  
+  notes           Note[]
+  reminders       Reminder[]
+  
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model Note {
+  id          String   @id @default(cuid())
+  content     String
+  customerId  String
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+model Reminder {
+  id          String   @id @default(cuid())
+  title       String
+  date        DateTime
+  isCompleted Boolean  @default(false)
+  customerId  String
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
