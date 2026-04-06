@@ -1,5 +1,6 @@
 datasource db {
   provider = "sqlite"
+  url      = "file:./dev.db"
 }
 
 generator client {
@@ -16,12 +17,17 @@ model Customer {
   gpa             Float?
   languageScores  String?
   targetCountry   String?
+  targetSchool    String?
   targetMajor     String?
   budget          String?
+  selectedPackage String?
+  totalAmount     Float?
+  paidAmount      Float?
   status          String        @default("YENI_KAYIT")
   
   notes           Note[]
   reminders       Reminder[]
+  documents       Document[]
   
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
@@ -40,6 +46,30 @@ model Reminder {
   title       String
   date        DateTime
   isCompleted Boolean  @default(false)
+  customerId  String
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+model Country {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  schools   School[]
+  createdAt DateTime @default(now())
+}
+
+model School {
+  id        String   @id @default(cuid())
+  name      String
+  countryId String
+  country   Country  @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Document {
+  id          String   @id @default(cuid())
+  name        String
+  isCollected Boolean  @default(false)
   customerId  String
   customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
   createdAt   DateTime @default(now())
